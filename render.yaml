@@ -1,0 +1,19 @@
+# Render Blueprint: lets Render set up the website from this GitHub repo.
+# In Render: New -> Blueprint -> pick this repo. You'll be asked for the API key.
+services:
+  - type: web
+    name: clearconsent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false            # Render asks you for the value; it is never stored in the repo
+      - key: ANTHROPIC_MODEL
+        value: claude-haiku-5-5
+      - key: PLANS_PER_VISITOR_PER_HOUR
+        value: "10"
+      - key: PLANS_PER_DAY
+        value: "200"

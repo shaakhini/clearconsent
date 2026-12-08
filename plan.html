@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan a study · ClearConsent</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F5D8A'/%3E%3Crect x='7' y='17' width='18' height='6' rx='2' fill='%23FFE37A'/%3E%3Crect x='7' y='9' width='18' height='3' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #EEF3F6; --paper: #FFFFFF; --ink: #1D2B36; --ink-soft: #52616D;
+    --denim: #2F5D8A; --denim-tint: #E3ECF4; --rule: #CBD5DD; --marker: #FFE37A;
+    --caution: #9C3B30; --good: #2E6B4F; --home: #3E8C86;
+    --radius-sm: 6px; --radius-lg: 14px;
+    --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+    --serif: "Source Serif 4", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sky); color: var(--ink); font: 17px/1.55 var(--sans); }
+  button, textarea, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--denim); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  header.bar { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; max-width: 1240px; margin: 0 auto; padding: 1.1rem 1.5rem; }
+  .wordmark { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--ink); }
+  .wordmark span { color: var(--denim); }
+  .wordmark small { font-weight: 400; color: var(--ink-soft); margin-left: .35rem; }
+  .mode { font-size: .85rem; color: var(--ink-soft); }
+  main { max-width: 1240px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+  /* start */
+  .start { max-width: 46rem; padding: 2.5rem 0 1rem; }
+  .start h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 1rem; }
+  .start p.lede { font-size: 1.1rem; color: var(--ink-soft); max-width: 36rem; margin: 0 0 2rem; }
+  .input-card { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 1.5rem; }
+  .drop { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1.25rem; border: 2px dashed var(--rule); border-radius: var(--radius-sm); }
+  .drop.over { border-color: var(--denim); background: #F5F9FC; }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .drop .filename { color: var(--ink-soft); font-size: .95rem; }
+  .or { margin: 1rem 0 .5rem; color: var(--ink-soft); font-size: .95rem; }
+  textarea { width: 100%; min-height: 9rem; resize: vertical; padding: .85rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: #FCFDFE; font-family: var(--serif); font-size: .98rem; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.1rem; }
+  .btn { border: 0; border-radius: 999px; padding: .7rem 1.35rem; cursor: pointer; font-weight: 700; }
+  .btn.primary { background: var(--denim); color: #fff; }
+  .btn.primary:disabled { opacity: .55; cursor: wait; }
+  .btn.quiet { background: transparent; color: var(--denim); padding: .7rem .6rem; text-decoration: underline; text-underline-offset: 3px; }
+  .btn.outline { background: var(--paper); color: var(--denim); border: 1.5px solid var(--denim); }
+  .privacy { font-size: .88rem; color: var(--ink-soft); margin: 1rem 0 0; }
+  .error { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid var(--caution); background: #FBF1EF; color: var(--caution); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .steps { margin: 1.25rem 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: .95rem; }
+  .steps li { padding: .15rem 0; }
+  .steps li.done { color: var(--ink); }
+  .steps li.done::before { content: "✓ "; color: var(--good); font-weight: 700; }
+  .steps li.now::before { content: "… "; }
+
+  /* results */
+  .results-head { padding: 1.5rem 0 .75rem; max-width: 52rem; }
+  .results-head h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; margin: 0 0 .4rem; letter-spacing: -0.015em; }
+  .results-head p { margin: 0; color: var(--ink-soft); }
+  .facts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .facts li { font-size: 1.02rem; }
+  .facts b { font-size: 1.25rem; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin: 1.25rem 0; }
+  .controls label { font-weight: 700; }
+  .controls input[type=date] { border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: .4rem .6rem; background: #FCFDFE; }
+  .controls .hint { color: var(--ink-soft); font-size: .9rem; flex-basis: 100%; margin-top: -.25rem; }
+  .controls .spacer { flex: 1; }
+
+  /* timeline: the memorable piece. Three lanes share one time scale. */
+  .timeline { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 1.1rem 1.25rem 1rem; margin-bottom: 1.25rem; }
+  .timeline h2 { font-size: 1.05rem; margin: 0 0 .9rem; }
+  .lane { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; }
+  .lane + .lane { border-top: 1px dashed var(--rule); }
+  .lane-label { font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
+  .track { position: relative; margin: 0 .75rem; }
+  .track.visits { height: 52px; }
+  .track .line { position: absolute; left: 0; right: 0; top: 25px; height: 2px; background: var(--rule); }
+  .track .window { position: absolute; top: 20px; height: 12px; background: var(--denim-tint); border-radius: 6px; }
+  .track .pin { position: absolute; top: 15px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; border: 2px solid var(--paper);
+    background: var(--denim); color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .track .pin.phone { background: var(--paper); color: var(--denim); border: 2px solid var(--denim); }
+  .track .pin:hover, .track .pin:focus-visible { transform: scale(1.15); }
+  .track.home { padding: 8px 0; }
+  .track .dot { position: absolute; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--home); }
+  .track .dot.alt { background: transparent; border: 2px solid var(--home); }
+  .track.pay { height: 96px; }
+  .track .bar { position: absolute; bottom: 0; display: flex; flex-direction: column-reverse; cursor: default; }
+  .track .bar .v { background: var(--denim); }
+  .track .bar .h { background: var(--home); }
+  .track .bar span.amt { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: .72rem; color: var(--ink-soft); padding-bottom: 2px; white-space: nowrap; }
+  .track .bar:hover .v, .track .bar:hover .h { filter: brightness(1.15); }
+  .axis { position: relative; height: 22px; margin: 0 .75rem; }
+  .axis .tick { position: absolute; top: 2px; border-left: 1px solid var(--rule); height: 6px; }
+  .axis .tick span { position: absolute; top: 4px; left: 4px; font-size: .75rem; color: var(--ink-soft); white-space: nowrap; }
+  .legend { display: flex; gap: 1.25rem; font-size: .85rem; color: var(--ink-soft); margin-top: .5rem; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--denim); vertical-align: -1px; margin-right: .35rem; }
+  .legend i.phone { background: var(--paper); border: 2px solid var(--denim); }
+  .legend i.win { width: 22px; border-radius: 6px; background: var(--denim-tint); }
+  .legend i.home { width: 9px; height: 9px; background: var(--home); }
+  .legend i.sq { border-radius: 2px; }
+  .legend i.sq.h { background: var(--home); }
+
+  .weeks { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin-bottom: 1.25rem; }
+  .weeks h2 { font-size: 1.05rem; margin: 0 0 .2rem; }
+  .weeks p.note { margin: 0 0 .6rem; }
+  .weeks .scroll { overflow-x: auto; }
+  .weeks table { border-collapse: collapse; width: 100%; font-size: .93rem; min-width: 34rem; }
+  .weeks th { text-align: left; font-size: .82rem; color: var(--ink-soft); font-weight: 700; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+  .weeks td { padding: .45rem .5rem; border-bottom: 1px solid #E6ECF0; vertical-align: top; }
+  .weeks td.num, .weeks th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .weeks td.run { font-weight: 700; }
+  .weeks td .sub { display: block; color: var(--ink-soft); font-size: .82rem; }
+  .weeks tr.total td { border-bottom: 0; font-weight: 700; padding-top: .6rem; }
+
+  .checks { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin-bottom: 1.25rem; }
+  .checks h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
+  .checks ul { list-style: none; margin: 0; padding: 0; }
+  .checks li { padding: .2rem 0 .2rem 1.6rem; position: relative; font-size: .97rem; }
+  .checks li::before { position: absolute; left: 0; font-weight: 700; }
+  .checks li.ok::before { content: "✓"; color: var(--good); }
+  .checks li.warn::before { content: "!"; color: var(--caution); left: .3rem; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+  .plan section { padding: 1.25rem 0 1.4rem; border-top: 1px solid var(--rule); }
+  .plan section:first-child { border-top: 0; padding-top: .25rem; }
+  .plan h2 { font-size: 1.3rem; margin: 0 0 .7rem; letter-spacing: -0.01em; }
+  .plan ul.items { list-style: none; padding: 0; margin: 0; }
+  .plan ul.items li { padding: .4rem 0; }
+
+  .visit { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 1rem; padding: .9rem 0; border-top: 1px dashed var(--rule); scroll-margin-top: 1rem; }
+  .visit:first-of-type { border-top: 0; }
+  .visit.flash { background: linear-gradient(90deg, var(--marker), transparent); border-radius: var(--radius-sm); }
+  .visit .when { font-weight: 700; line-height: 1.3; }
+  .visit .when small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .82rem; margin-top: .15rem; }
+  .visit h3 { margin: 0 0 .2rem; font-size: 1.08rem; }
+  .visit .meta { color: var(--ink-soft); font-size: .92rem; margin-bottom: .35rem; }
+  .visit ul { margin: .2rem 0 .4rem; padding-left: 1.1rem; }
+  .visit .prep { background: var(--denim-tint); border-radius: var(--radius-sm); padding: .4rem .65rem; font-size: .95rem; margin: .35rem 0; }
+  .note { font-size: .85rem; color: var(--ink-soft); }
+  .flag { display: block; color: var(--caution); font-size: .85rem; }
+  .uncited { color: var(--caution); font-size: .85rem; }
+
+  .cite { display: inline-flex; align-items: center; margin: .1rem .25rem .1rem 0; padding: .05rem .55rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); font-size: .8rem; color: var(--ink-soft); cursor: pointer; vertical-align: 1px; }
+  .cite:hover, .cite[aria-pressed="true"] { background: var(--marker); border-color: #E3C653; color: var(--ink); }
+
+  .sheet-wrap { position: sticky; top: 1rem; }
+  .sheet-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .5rem; }
+  .sheet-title h2 { font-size: 1rem; margin: 0; }
+  .sheet-title span { font-size: .85rem; color: var(--ink-soft); }
+  .sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 1px 0 var(--rule), 0 12px 28px -18px rgba(29, 43, 54, .35);
+    max-height: calc(100vh - 6rem); overflow: auto; padding: 1.6rem 1.8rem; font-family: var(--serif); font-size: .93rem; line-height: 1.6; }
+  .sec { padding: .5rem .6rem; margin: 0 -.6rem .6rem; border-radius: 3px; transition: background-color .35s ease; }
+  .sec h3 { font-family: var(--serif); font-size: .95rem; font-weight: 600; margin: 0 0 .3rem; display: flex; gap: .5rem; align-items: baseline; }
+  .sec h3 .id { font-family: var(--sans); font-size: .72rem; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3rem; }
+  .sec p { margin: 0 0 .5rem; white-space: pre-wrap; }
+  .sec.hl { background: var(--marker); }
+
+  .disclaimer { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin: 0 0 1.25rem; font-size: .97rem; }
+  .notice { color: var(--ink-soft); font-size: .9rem; margin: -.5rem 0 1rem; }
+  .again { margin-top: 2rem; }
+
+  @media (max-width: 860px) {
+    .split { grid-template-columns: 1fr; }
+    .sheet-wrap { position: static; }
+    .sheet { max-height: 60vh; }
+    .visit { grid-template-columns: 1fr; gap: .2rem; }
+    body { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sec { transition: none; } .track .pin:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark" href="/">Clear<span>Consent</span><small>Trial Planner</small></a>
+  <span class="mode"><span id="mode"></span> <a href="/" style="margin-left:1rem;color:var(--denim)">About</a></span>
+</header>
+
+<main>
+  <div class="start" id="start">
+    <h1>See what joining a clinical trial would really involve.</h1>
+    <p class="lede">Upload a research consent form. You'll get every visit and home activity on a timeline, how much time it takes, what you can earn each week, the rules you'd follow, and questions to ask the study team. Every detail links back to your form.</p>
+
+    <form class="input-card" id="form">
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain">
+        <label for="file" class="btn outline">Choose a PDF</label>
+        <span class="filename" id="filename">or drag it here</span>
+      </div>
+      <p class="or">Or paste the text of the form</p>
+      <textarea id="text" placeholder="Paste your research consent form here…" aria-label="Consent form text"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="go" type="submit">Plan my study</button>
+        <button class="btn quiet" id="sample" type="button">Try a sample trial form</button>
+      </div>
+      <ul class="steps" id="steps" hidden>
+        <li>Reading your form</li>
+        <li>Pulling out visits, payments and rules</li>
+        <li>Checking every number against your form</li>
+        <li>Building your calendar</li>
+      </ul>
+      <p class="privacy">Your form is not saved. Please remove your name and other personal details before uploading.</p>
+      <div class="error" id="error" hidden></div>
+    </form>
+  </div>
+
+  <div id="results" hidden>
+    <div class="results-head">
+      <h1 id="title"></h1>
+      <p id="purpose"></p>
+      <ul class="facts" id="facts"></ul>
+    </div>
+
+    <div class="controls">
+      <label for="startDate">If your first day of treatment is</label>
+      <input type="date" id="startDate">
+      <span class="spacer"></span>
+      <button class="btn outline" id="ics" type="button">Add visits to my calendar</button>
+      <span class="hint">Dates are estimates to help you plan. The study team sets the real schedule.</span>
+    </div>
+
+    <div class="timeline" id="timelineBox">
+      <h2>Your study at a glance</h2>
+      <div class="lane"><span class="lane-label">Visits</span><div class="track visits" id="trackVisits" aria-label="Study visits"></div></div>
+      <div class="lane" id="homeLane"><span class="lane-label">At home</span><div class="track home" id="trackHome" aria-label="Home activities"></div></div>
+      <div class="lane" id="payLane"><span class="lane-label">Payments<br><span style="font-weight:400">by week</span></span><div class="track pay" id="trackPay" aria-label="Payments by week"></div></div>
+      <div class="lane"><span></span><div class="axis" id="axis"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="weeks" id="weeksBox">
+      <h2>Week by week</h2>
+      <p class="note">What happens each week and the most you can earn. Home activity payments depend on completing them.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Week</th><th>Visits</th><th>At home</th><th class="num">Can earn</th><th class="num">Total so far</th></tr></thead>
+        <tbody id="weeksBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="checks" id="checksBox">
+      <h2>What we double-checked</h2>
+      <ul id="checks"></ul>
+    </div>
+
+    <div class="disclaimer" id="disclaimer"></div>
+    <p class="notice" id="notice" hidden></p>
+
+    <div class="split">
+      <div class="plan" id="plan"></div>
+      <aside class="sheet-wrap" aria-label="Your original form">
+        <div class="sheet-title"><h2>Your original form</h2><span>Tap a source to highlight it</span></div>
+        <div class="sheet" id="sheet" tabindex="0"></div>
+      </aside>
+    </div>
+    <div class="again"><button class="btn outline" id="again" type="button">Plan another study</button></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let DATA = null, sectionTitles = {};
+
+fetch("/api/health").then(r => r.json()).then(h => { $("mode").textContent = h.mode === "demo" ? "Demo mode (no API key set)" : ""; }).catch(() => {});
+
+// ---------- helpers ----------
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function parseISO(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }   // local date, no timezone shift
+function fmt(s, opts = { weekday: "short", month: "short", day: "numeric" }) { return parseISO(s).toLocaleDateString(undefined, opts); }
+function mins(m) { if (!m) return null; if (m < 60) return `${m} min`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} hr ${r} min` : `${h} hour${h > 1 ? "s" : ""}`; }
+function money(n) { return "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+
+// ---------- input ----------
+const fileInput = $("file"), drop = $("drop");
+fileInput.addEventListener("change", () => { $("filename").textContent = fileInput.files[0] ? fileInput.files[0].name : "or drag it here"; });
+["dragenter", "dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => { if (ev.dataTransfer.files.length) { fileInput.files = ev.dataTransfer.files; fileInput.dispatchEvent(new Event("change")); } });
+// /plan?sample=1 loads the sample form and plans it straight away (used by "See an example" and the QR code)
+if (new URLSearchParams(location.search).get("sample")) {
+  (async () => {
+    $("text").value = (await (await fetch("/api/sample")).json()).text;
+    $("form").requestSubmit();
+  })();
+}
+
+$("sample").addEventListener("click", async () => {
+  $("text").value = (await (await fetch("/api/sample")).json()).text;
+  fileInput.value = ""; $("filename").textContent = "or drag it here"; $("text").focus();
+});
+
+let stepTimer;
+function showSteps(on) {
+  const items = [...$("steps").children]; $("steps").hidden = !on; clearInterval(stepTimer);
+  items.forEach(li => li.className = "");
+  if (!on) return;
+  let i = 0; items[0].className = "now";
+  stepTimer = setInterval(() => { if (i < items.length - 1) { items[i].className = "done"; items[++i].className = "now"; } }, 2500);
+}
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const body = new FormData();
+  if (fileInput.files[0]) body.append("file", fileInput.files[0]);
+  else if ($("text").value.trim()) body.append("text", $("text").value);
+  else return showError("Choose a PDF or paste the text of your form first.");
+  $("go").disabled = true; $("go").textContent = "Planning…"; $("error").hidden = true; showSteps(true);
+  try {
+    const r = await fetch("/api/plan", { method: "POST", body });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Something went wrong.");
+    render(data);
+  } catch (e) { showError(e.message); }
+  finally { $("go").disabled = false; $("go").textContent = "Plan my study"; showSteps(false); }
+});
+function showError(msg) { $("error").textContent = msg; $("error").hidden = false; }
+$("again").addEventListener("click", () => { $("results").hidden = true; $("start").hidden = false; window.scrollTo({ top: 0 }); });
+
+// ---------- results ----------
+function chips(ids) {
+  return (ids || []).map(id => {
+    const b = el("button", "cite", "Source: " + (sectionTitles[id] || id).replace(/^\d+[.)]\s*/, ""));
+    b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => highlight(id, b));
+    return b;
+  });
+}
+function flags(nums) {
+  return nums && nums.length ? [el("span", "flag", `Check ${nums.length > 1 ? "these numbers" : "this number"} with the study team: ${nums.join(", ")} (not found where it was cited).`)] : [];
+}
+
+function render(data) {
+  DATA = data;
+  const p = data.plan;
+  sectionTitles = Object.fromEntries(data.sections.map(s => [s.id, s.title]));
+  $("title").textContent = p.study.title;
+  $("purpose").textContent = p.study.purpose;
+  $("startDate").value = data.start_date;
+  $("disclaimer").textContent = data.disclaimer;
+  const notes = [];
+  if (data.truncated) notes.push("Your form was long, so only the first part was used.");
+  if (data.meta.mode === "demo") notes.push("Demo mode: this is a pre-written example for the sample form. Add an API key to plan your own forms.");
+  $("notice").textContent = notes.join(" "); $("notice").hidden = !notes.length;
+
+  const ck = $("checks"); ck.replaceChildren();
+  data.checks.forEach(c => ck.append(el("li", c.ok ? "ok" : "warn", c.text)));
+  $("checksBox").hidden = !data.checks.length;
+
+  // show the results first so the timeline can measure its real width
+  $("start").hidden = true; $("results").hidden = false;
+  renderSchedule(data.schedule);
+  renderSheet(data.sections);
+  window.scrollTo({ top: 0 });
+}
+
+function renderSchedule(schedule) {
+  DATA.schedule = schedule;
+  const t = schedule.totals, p = DATA.plan;
+  // facts
+  const f = $("facts"); f.replaceChildren();
+  const fact = (big, small) => { const li = el("li"); li.append(el("b", null, big), document.createTextNode(" " + small)); f.append(li); };
+  if (t.in_person_visits) fact(t.in_person_visits, t.in_person_visits === 1 ? "clinic visit" : "clinic visits");
+  if (t.phone_calls) fact(t.phone_calls, t.phone_calls === 1 ? "phone call" : "phone calls");
+  if (t.total_minutes) fact(mins(t.total_minutes), "at visits" + (t.minutes_unknown ? " (some visit lengths not stated)" : ""));
+  if (t.home_activities) fact(t.home_activities, "home activities" + (t.home_minutes ? ` (about ${mins(t.home_minutes)})` : ""));
+  if (t.payment_usd) fact("Up to " + money(t.payment_usd), t.home_payment_usd && t.visit_payment_usd ? `in payments (${money(t.visit_payment_usd)} visits + ${money(t.home_payment_usd)} at home)` : "in payments");
+  if (t.span_days) fact("About " + Math.round(t.span_days / 7), "weeks from first to last visit");
+
+  renderTimeline(schedule);
+  renderWeeks(schedule);
+  renderPlan(schedule, p);
+}
+
+function renderTimeline(schedule) {
+  const visits = schedule.visits.filter(v => v.date);
+  const acts = (schedule.activities || []).filter(a => a.date);
+  const t = schedule.totals;
+  $("timelineBox").hidden = !(visits.length || acts.length);
+  if (!t.first_date) return;
+  // the scale runs through the end of the last day, or the end of the last paid week if that's later
+  const lastWeekEnd = (schedule.weeks || []).reduce((m, w) => w.end > m ? w.end : m, t.last_date);
+  const t0 = parseISO(t.first_date).getTime(), t1 = parseISO(lastWeekEnd).getTime() + 864e5;
+  const span = Math.max(t1 - t0, 1);
+  const pos = s => Math.min(100, Math.max(0, ((parseISO(s).getTime() - t0) / span) * 100));
+
+  // visits lane
+  const tv = $("trackVisits"); tv.replaceChildren(el("div", "line"));
+  visits.forEach((v, i) => {
+    if (v.latest && v.latest !== v.earliest) {
+      const w = el("div", "window"); w.style.left = pos(v.earliest) + "%"; w.style.width = Math.max(pos(v.latest) - pos(v.earliest), .8) + "%"; tv.append(w);
+    }
+    const pin = el("button", "pin" + (v.kind === "phone" ? " phone" : ""), String(i + 1));
+    pin.type = "button"; pin.style.left = pos(v.date) + "%";
+    pin.title = `${v.name}: ${fmt(v.date)}` + (v.payment_usd != null ? ` · ${money(v.payment_usd)}` : "");
+    pin.setAttribute("aria-label", pin.title);
+    pin.addEventListener("click", () => { const card = $("visit-" + i); card.scrollIntoView({ behavior: "smooth", block: "center" }); card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1400); });
+    tv.append(pin);
+  });
+
+  // home lane: one row of dots per activity type
+  const th = $("trackHome"); th.replaceChildren();
+  const types = [...new Set(acts.map(a => a.base_name))];
+  $("homeLane").hidden = !types.length;
+  th.style.height = (types.length * 14 + 16) + "px";
+  acts.forEach(a => {
+    const row = types.indexOf(a.base_name);
+    const d = el("div", "dot" + (row % 2 ? " alt" : "")); d.style.left = pos(a.date) + "%"; d.style.top = (8 + row * 14) + "px";
+    d.title = `${a.name}: ${fmt(a.date)}` + (a.payment_usd != null ? ` · ${money(a.payment_usd)}` + (a.payment_rule ? ` (${a.payment_rule})` : "") : "");
+    th.append(d);
+  });
+
+  // payments lane: one bar per week, visit money below, home money on top
+  const tp = $("trackPay"); tp.replaceChildren();
+  const weeks = (schedule.weeks || []).filter(w => w.total_usd > 0);
+  $("payLane").hidden = !weeks.length;
+  const max = Math.max(...weeks.map(w => w.total_usd), 1);
+  const trackPx = tp.getBoundingClientRect().width || 600;
+  weeks.forEach(w => {
+    // every bar is one week wide, so wide screening windows don't make a payment look bigger
+    const left = pos(w.start), right = pos(addDays(w.start, 7));
+    const bar = el("div", "bar"); bar.style.left = `calc(${left}% + 1px)`; bar.style.width = `calc(${Math.max(right - left, .6)}% - 2px)`;
+    const h = 72 * w.total_usd / max;
+    if (w.visit_usd) { const v = el("div", "v"); v.style.height = (h * w.visit_usd / w.total_usd) + "px"; bar.append(v); }
+    if (w.home_usd) { const x = el("div", "h"); x.style.height = (h * w.home_usd / w.total_usd) + "px"; bar.append(x); }
+    if (((right - left) / 100) * trackPx >= 30) bar.append(el("span", "amt", money(w.total_usd)));
+    bar.title = `${w.label}: up to ${money(w.total_usd)}` + (w.visit_usd && w.home_usd ? ` (${money(w.visit_usd)} visits + ${money(w.home_usd)} at home)` : "") + ` · ${money(w.running_usd)} so far`;
+    tp.append(bar);
+  });
+
+  // month axis
+  const ax = $("axis"); ax.replaceChildren();
+  const d = parseISO(t.first_date); d.setDate(1); d.setMonth(d.getMonth() + 1);
+  while (d.getTime() <= t1) {
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+    const tick = el("div", "tick"); tick.style.left = pos(iso) + "%";
+    tick.append(el("span", null, d.toLocaleDateString(undefined, { month: "short" }))); ax.append(tick);
+    d.setMonth(d.getMonth() + 1);
+  }
+
+  // legend
+  const lg = $("legend"); lg.replaceChildren();
+  const key = (cls, text) => { const sp = el("span"); sp.append(el("i", cls), document.createTextNode(text)); lg.append(sp); };
+  key("", "Clinic visit");
+  if (visits.some(v => v.kind === "phone")) key("phone", "Phone call");
+  if (visits.some(v => v.latest && v.latest !== v.earliest)) key("win", "Days the visit can happen");
+  types.forEach((name, i) => key("home" + (i % 2 ? " phone" : ""), name));
+  if (weeks.length) { key("sq", "Visit pay"); if (weeks.some(w => w.home_usd)) key("sq h", "Home activity pay"); }
+  // style the hollow home legend dot in the home colour
+  lg.querySelectorAll("i.home.phone").forEach(i => { i.style.background = "transparent"; i.style.border = "2px solid var(--home)"; });
+}
+
+function addDays(iso, n) { const d = parseISO(iso); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+
+function renderWeeks(schedule) {
+  const body = $("weeksBody"); body.replaceChildren();
+  const weeks = schedule.weeks || [];
+  $("weeksBox").hidden = !weeks.length || !weeks.some(w => w.total_usd > 0);
+  weeks.forEach(w => {
+    const tr = el("tr");
+    const wk = el("td"); wk.append(document.createTextNode(w.week === 0 ? "Before Day 1" : "Week of " + fmt(w.start, { month: "short", day: "numeric" })));
+    wk.append(el("span", "sub", `${fmt(w.start, { month: "short", day: "numeric" })} to ${fmt(w.end, { month: "short", day: "numeric" })}`));
+    const vis = el("td", null, w.visits.join(", ") || "—");
+    if (w.visit_usd) vis.append(el("span", "sub", money(w.visit_usd)));
+    const home = el("td");
+    if (w.activities.length) w.activities.forEach(a => { const line = el("span", "sub"); line.style.color = "var(--ink)"; line.textContent = (a.count > 1 ? a.count + " × " : "") + a.name + (a.usd ? ` (${money(a.usd)})` : ""); home.append(line); });
+    else home.textContent = "—";
+    tr.append(wk, vis, home, el("td", "num", w.total_usd ? money(w.total_usd) : "—"), el("td", "num run", money(w.running_usd)));
+    body.append(tr);
+  });
+  const t = schedule.totals;
+  if (t.payment_usd) {
+    const tr = el("tr", "total");
+    tr.append(el("td", null, "Total"), el("td", null, t.visit_payment_usd ? money(t.visit_payment_usd) + " for visits" : ""), el("td", null, t.home_payment_usd ? money(t.home_payment_usd) + " at home" : ""), el("td", "num", money(t.payment_usd)), el("td"));
+    body.append(tr);
+  }
+}
+
+function renderPlan(schedule, p) {
+  const box = $("plan"); box.replaceChildren();
+
+  // visits
+  const vs = el("section"); vs.append(el("h2", null, "Your visits"));
+  let n = 0;
+  schedule.visits.forEach(v => {
+    const card = el("div", "visit"); if (v.date) card.id = "visit-" + n++;
+    const when = el("div", "when");
+    if (!v.date) { when.textContent = "Date not stated"; }
+    else if (v.latest && v.latest !== v.earliest) { when.textContent = fmt(v.date); when.append(el("small", null, `any day ${fmt(v.earliest, { month: "short", day: "numeric" })} to ${fmt(v.latest, { month: "short", day: "numeric" })}`)); }
+    else { when.textContent = fmt(v.date); }
+    if (v.timing) when.append(el("small", null, v.timing));
+    const body = el("div");
+    body.append(el("h3", null, (v.date ? n + ". " : "") + v.name));
+    const meta = [v.kind === "phone" ? "Phone call" : v.kind === "home" ? "At home" : "At the clinic", mins(v.duration_minutes) ? "about " + mins(v.duration_minutes) : "length not stated", v.payment_usd != null ? money(v.payment_usd) + " paid" : null].filter(Boolean);
+    body.append(el("div", "meta", meta.join(" · ")));
+    if (v.what_happens.length) { const ul = el("ul"); v.what_happens.forEach(w => ul.append(el("li", null, w))); body.append(ul); }
+    if (v.prepare.length) body.append(el("div", "prep", "Before you go: " + v.prepare.join(". ")));
+    body.append(...chips(v.cites), ...flags(v.flagged_numbers));
+    if (v.day_fixed) body.append(el("span", "note", " Day recalculated from the form's wording."));
+    card.append(when, body); vs.append(card);
+  });
+  if (!schedule.visits.length) {
+    vs.append(el("p", "note", DATA.meta.mode === "demo"
+      ? "Demo mode can only plan the built-in sample form. To plan this form, add your API key in Colab Secrets (key icon, turn on Notebook access) or in your .env file, then restart."
+      : "The AI didn't find any visits in this form. If the form does list visits, try again, or paste the text instead of uploading the PDF."));
+  }
+  box.append(vs);
+
+  const list = (title, items, intro) => {
+    if (!items || !items.length) return;
+    const s = el("section"); s.append(el("h2", null, title));
+    if (intro) s.append(el("p", "note", intro));
+    const ul = el("ul", "items");
+    items.forEach(it => { const li = el("li"); li.append(el("span", null, it.text + " "), ...chips(it.cites), ...flags(it.flagged_numbers)); if (it.uncited) li.append(el("span", "uncited", " Not linked to your form. Check this with the study team.")); ul.append(li); });
+    s.append(ul); box.append(s);
+  };
+  if (p.home_activities && p.home_activities.length) {
+    const hs = el("section"); hs.append(el("h2", null, "At home"));
+    p.home_activities.forEach(a => {
+      const card = el("div", "visit");
+      const n = a.repeat_every_days && a.repeat_count > 1 ? a.repeat_count : 1;
+      const when = el("div", "when", n > 1 ? `${n} times` : "Once");
+      if (a.repeat_every_days && n > 1) when.append(el("small", null, a.repeat_every_days === 7 ? "every week" : a.repeat_every_days === 1 ? "every day" : `every ${a.repeat_every_days} days`));
+      if (a.timing) when.append(el("small", null, a.timing));
+      const body = el("div");
+      body.append(el("h3", null, a.name));
+      const meta = [a.duration_minutes ? "about " + mins(a.duration_minutes) + " each" : null,
+                    a.payment_usd != null ? money(a.payment_usd) + " each" + (n > 1 ? `, up to ${money(a.payment_usd * n)}` : "") : "not paid"].filter(Boolean);
+      body.append(el("div", "meta", meta.join(" · ")));
+      if (a.what_happens.length) { const ul = el("ul"); a.what_happens.forEach(w => ul.append(el("li", null, w))); body.append(ul); }
+      if (a.payment_rule) body.append(el("div", "prep", "To get paid: " + a.payment_rule));
+      body.append(...chips(a.cites), ...flags(a.flagged_numbers));
+      card.append(when, body); hs.append(card);
+    });
+    box.append(hs);
+  }
+  list("Every day at home", p.daily_tasks);
+  list("Money", [...p.payments, ...p.costs]);
+  list("Rules during the study", p.rules);
+  list("Your rights", p.rights);
+  list("Who to call", p.contacts);
+  list("Questions to ask the study team", p.questions, "Things your form doesn't make clear:");
+}
+
+function renderSheet(sections) {
+  const sheet = $("sheet"); sheet.replaceChildren();
+  sections.forEach(s => {
+    const d = el("div", "sec"); d.id = "sec-" + s.id;
+    const h = el("h3"); h.append(el("span", "id", s.id), el("span", null, s.title)); if (s.page) h.append(el("span", "id", "p. " + s.page));
+    d.append(h); s.text.split(/\n\n+/).forEach(t => d.append(el("p", null, t))); sheet.append(d);
+  });
+}
+
+let lastChip = null;
+function highlight(id, chip) {
+  document.querySelectorAll(".sec.hl").forEach(n => n.classList.remove("hl"));
+  if (lastChip) lastChip.setAttribute("aria-pressed", "false");
+  const target = $("sec-" + id); if (!target) return;
+  target.classList.add("hl"); chip.setAttribute("aria-pressed", "true"); lastChip = chip;
+  const sheet = $("sheet");
+  sheet.scrollTo({ top: target.offsetTop - sheet.offsetTop - 12, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (window.innerWidth <= 860) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- new start date: recomputed by code, no AI call ----------
+$("startDate").addEventListener("change", async () => {
+  if (!$("startDate").value || !DATA) return;
+  const r = await fetch("/api/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_date: $("startDate").value, visits: DATA.plan.visits, home_activities: DATA.plan.home_activities }) });
+  if (r.ok) renderSchedule(await r.json());
+});
+
+$("ics").addEventListener("click", async () => {
+  const r = await fetch("/api/calendar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_date: $("startDate").value, visits: DATA.plan.visits, home_activities: DATA.plan.home_activities, title: DATA.plan.study.title }) });
+  if (!r.ok) return;
+  const url = URL.createObjectURL(await r.blob());
+  const a = el("a"); a.href = url; a.download = "study-visits.ics"; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+</script>
+</body>
+</html>
