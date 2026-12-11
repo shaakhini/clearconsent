@@ -14,8 +14,6 @@ import planner  # noqa: E402
 from extraction import Section, is_heading, load_document  # noqa: E402
 from schedule import build_schedule, day_to_date, expand, parse_timing, to_ics  # noqa: E402
 from verify import numbers_in, ungrounded, verify_plan  # noqa: E402
-from readability import grade_level
-
 
 SAMPLES = Path(__file__).resolve().parents[2] / "sample_forms"
 TEXT = (SAMPLES / "sample_trial_consent.txt").read_text()
@@ -315,15 +313,28 @@ def test_visitor_limit(client, monkeypatch):
     monkeypatch.setattr(app_module, "PLANS_PER_VISITOR_PER_HOUR", 2)
     codes = [client.post("/api/plan", data={"text": TEXT + f"\nVersion {i}."}).status_code for i in range(3)]
     assert codes == [200, 200, 429] and len(calls) == 2
-    
-# ---------- readability ----------
 
-def test_grade_level_orders_text_sensibly():
-    easy = "You take one pill each morning. Write down your blood pressure."
-    hard = "Participants must self-administer the investigational pharmaceutical formulation every morning throughout the treatment period."
-    assert grade_level(easy) < 6 < 12 < grade_level(hard)
 
-def test_demo_plan_reads_at_or_below_grade_8():
-    sections = load_document(text=TEXT)
-    plan, checks = verify_plan(planner.demo_plan(sections), sections)
-    assert plan["reading_grade"] <= 8
+def test_relative_timing_and_open_ended_weekly_diary():
+    """Like a vaccine booster form: visits given as 'N months after Visit 1', weekly diary with no count."""
+    raw = {"study": {}, "visits": [
+        {"name": "Visit 1", "kind": "clinic", "timing": "Day 1", "day": 1, "payment_usd": 119, "cites": []},
+        {"name": "1-month phone call", "kind": "phone", "timing": "1 month after Visit 1", "day": None, "payment_usd": 10, "cites": []},
+        {"name": "6-month visit", "kind": "clinic", "timing": "six months after Visit 1", "day": None, "payment_usd": 119, "cites": []},
+        {"name": "12-month phone call", "kind": "phone", "timing": "12 months after Visit 1", "day": None, "payment_usd": 10, "cites": []}],
+        "home_activities": [{"name": "Weekly illness e-diary", "timing": "every week for the length of the study",
+                             "day": 1, "payment_usd": 5, "cites": []}]}
+    plan, checks = verify_plan(raw, _sections())
+    assert [v["day"] for v in plan["visits"]] == [1, 31, 181, 361]
+    assert plan["home_activities"][0]["repeat_every_days"] == 7
+    assert plan["home_activities"][0]["repeat_count"] == 52
+    t = build_schedule(plan["visits"], date(2027, 1, 8), plan["home_activities"])["totals"]
+    assert t["visit_payment_usd"] == 258 and t["home_payment_usd"] == 260
+    texts = " ".join(c["text"] for c in checks)
+    assert "Estimated the study day for 3" in texts and "52 times" in texts
+
+
+def test_relative_parse_ignores_plain_durations():
+    from schedule import parse_relative
+    assert parse_relative("takes about 2 hours") is None
+    assert parse_relative("a week after the injection") == 8

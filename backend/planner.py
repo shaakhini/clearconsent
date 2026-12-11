@@ -28,10 +28,12 @@ Your job is to EXTRACT information from the form into the submit_trial_plan tool
   - "day" is the study day. Day 1 is the first day of treatment, days before it are negative (Day -1 is the day before Day 1), and Week N is Day 7N+1.
   - Use "day_latest" for a range ("Day -28 to Day -1" -> day -28, day_latest -1) and "window_days" for "within 3 days before or after".
   - Only use repeat_every_days / repeat_count for visits the form describes as repeating ("every 4 weeks for 6 months").
+  - If the timing is relative ("1 month after Visit 1", "6 months after your first dose"), still fill in "day", counting the first dose or first visit as Day 1 and a month as 30 days.
   - duration_minutes: convert "about 3 hours" to 180. Use null if the form doesn't say.
   - payment_usd: what the form says is paid for that visit, or null.
 - home_activities: activities done at home that the form schedules or pays for (surveys, diaries, app check-ins, home samples). Do not put these in visits.
   - For repeating ones give the FIRST study day in "day", plus repeat_every_days and repeat_count (for example a survey every 7 days from Day 7 to Day 84 -> day 7, repeat_every_days 7, repeat_count 12).
+  - If the form says it repeats for the whole study ("weekly for the length of the study") without a count, set repeat_count so it continues until the last visit.
   - A daily diary paid per complete week is ONE activity per week: day 7, repeat_every_days 7, with payment_usd for the week and payment_rule "only if all 7 daily entries are complete".
   - payment_usd is the amount for ONE completion. payment_rule explains any condition, in plain words. Use null if the activity isn't paid.
 - daily_tasks: unpaid routines to do at home (daily pills, avoiding foods), with how long they take if stated.

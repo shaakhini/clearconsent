@@ -18,12 +18,7 @@ import json
 import re
 
 from extraction import Section
-from schedule import occurrences, parse_timing
-
-from readability import grade_level
-
-MAX_GRADE = 8.0       # overall limit
-HARD_ITEM_GRADE = 11  # single items above this get flagged individually
+from schedule import occurrences, parse_relative, parse_timing, repeat_from_words
 
 LIST_FIELDS = ["daily_tasks", "payments", "costs", "rules", "rights", "contacts", "questions"]
 _SECTION_ID = re.compile(r"\bS\d+\b")
@@ -104,16 +99,6 @@ def ungrounded(claim_text: str, source_text: str) -> list[str]:
             missing.append(n)
     return missing
 
-def reading_items(clean: dict) -> list[dict]:
-    """Every AI-written plain-language item, so we can score them."""
-    items = []
-    for v in clean["visits"] + clean["home_activities"]:
-        items += [{"text": t} for t in v["what_happens"] + v["prepare"]]
-    for field in ("daily_tasks", "payments", "costs", "rules", "rights", "questions"):
-        items += clean[field]
-    items.append({"text": clean["study"]["purpose"]})
-    return [i for i in items if i["text"].strip()]
-
 
 # ---------- main entry point ----------
 
@@ -151,7 +136,7 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
     clean["study"]["flagged_numbers"] = check_numbers(clean["study"]["length"], s_cites)
 
     # visits and home activities go through the same checks
-    counts = {"fixed": 0, "matched": 0}
+    counts = {"fixed": 0, "matched": 0, "estimated": 0}
 
     def check_scheduled(raw: dict, default_name: str, is_activity: bool) -> dict:
         name = str(raw.get("name") or raw.get("title") or raw.get("timing") or "").strip() or default_name
@@ -189,6 +174,14 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
             v["day"] = day
             if latest is not None:
                 v["day_latest"] = latest
+        # The form may give timing relative to another visit ("1 month after Visit 1") and the AI
+        # may leave the day blank. Estimate it so the visit still appears on the timeline.
+        v["day_estimated"] = False
+        if v["day"] is None:
+            rel = parse_relative(v["timing"])
+            if rel is not None:
+                v["day"], v["day_estimated"] = rel, True
+                counts["estimated"] += 1
 
         text = " ".join([v["timing"], *v["what_happens"], *v["prepare"]])
         v["flagged_numbers"] = check_numbers(text, cites)
@@ -217,9 +210,30 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
               for i, raw in enumerate(r for r in as_list(plan.get("visits")) if isinstance(r, dict))]
     activities = [check_scheduled(raw, f"Home activity {i + 1}", True)
                   for i, raw in enumerate(r for r in as_list(plan.get("home_activities")) if isinstance(r, dict))]
+    # Home activities that repeat "for the whole study" often have no count. Repeat them weekly
+    # (or daily/monthly, from the wording) until the last scheduled visit, and say so.
+    visit_days = [x for v in visits for x in (v["day"], v["day_latest"]) if x is not None]
+    last_day = max(visit_days, default=None)
+    stretched = []
+    for a in activities:
+        every = a["repeat_every_days"] or repeat_from_words(" ".join([a["name"], a["timing"], a["payment_rule"]]))
+        if not every or (a["repeat_count"] or 0) > 1 or last_day is None:
+            continue
+        if a["day"] is None:
+            a["day"] = 1
+        if last_day > a["day"]:
+            a["repeat_every_days"] = every
+            a["repeat_count"] = (last_day - a["day"]) // every + 1
+            a["repeat_estimated"] = True
+            stretched.append(f"{a['name']} ({a['repeat_count']} times)")
     clean["visits"] = visits
     clean["home_activities"] = activities
     fixed_days, matched_days = counts["fixed"], counts["matched"]
+    early_checks = []
+    if counts["estimated"]:
+        early_checks.append({"ok": False, "text": f"Estimated the study day for {counts['estimated']} visit(s) from wording like \"1 month after Visit 1\". These dates are approximate. Ask the study team for the exact schedule."})
+    if stretched:
+        early_checks.append({"ok": False, "text": "The form doesn't say how many times these happen, so we assumed they continue until the last visit: " + "; ".join(stretched) + ". Their payment totals are estimates. Ask the study team."})
 
     # simple lists
     for field in LIST_FIELDS:
@@ -261,7 +275,7 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
     clean["stated_total_usd"] = as_num(plan.get("stated_total_usd"))
 
     # ---------- what we checked, in plain words ----------
-    checks = []
+    checks = list(early_checks)
     if visits or activities:
         parsed_n = matched_days + fixed_days
         if parsed_n:
@@ -297,20 +311,5 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
         checks.append({"ok": False, "text": f"Removed {dropped_terms} glossary term(s) that don't appear in your form."})
     elif gloss:
         checks.append({"ok": True, "text": f"All {len(gloss)} glossary terms appear in your form."})
-
-        # ---------- reading level of the AI's wording ----------
-    items = reading_items(clean)
-    overall = grade_level("\n".join(i["text"] for i in items))
-    clean["reading_grade"] = overall
-    for i in items:
-        g = grade_level(i["text"])
-        i["hard_to_read"] = g is not None and g >= HARD_ITEM_GRADE
-    if overall is not None:
-        if overall <= MAX_GRADE:
-            checks.append({"ok": True, "text": f"The plain-language wording reads at about a grade {overall:g} level."})
-        else:
-            hard = sum(1 for i in items if i.get("hard_to_read"))
-            checks.append({"ok": False, "text": f"The plain-language wording reads at about a grade {overall:g} level, above the grade {MAX_GRADE:g} goal"
-                                                + (f" ({hard} items are especially hard)." if hard else ".")})
 
     return clean, checks

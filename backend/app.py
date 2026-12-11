@@ -119,11 +119,6 @@ def plan_page():
     return FileResponse(FRONTEND / "plan.html")
 
 
-@app.get("/logo.png")
-def logo():
-    return FileResponse(FRONTEND / "logo.png")
-
-
 @app.get("/qr", response_class=HTMLResponse)
 def qr_page(request: Request):
     """Big QR codes for the home page and the example, built for this site's own address."""
