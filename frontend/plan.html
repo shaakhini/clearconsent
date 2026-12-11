@@ -311,7 +311,10 @@ $("form").addEventListener("submit", async (ev) => {
   $("go").disabled = true; $("go").textContent = "Planning…"; $("error").hidden = true; showSteps(true);
   try {
     const r = await fetch("/api/plan", { method: "POST", body });
-    const data = await r.json();
+    const raw = await r.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error(`The server stopped before sending a result (status ${r.status}). This usually means the form took too long to process or the server restarted. Wait a minute and try again, or try the sample form.`); }
     if (!r.ok) throw new Error(data.detail || "Something went wrong.");
     render(data);
   } catch (e) { showError(e.message); }
@@ -366,9 +369,9 @@ function renderSchedule(schedule) {
   if (t.in_person_visits) fact(t.in_person_visits, t.in_person_visits === 1 ? "clinic visit" : "clinic visits");
   if (t.phone_calls) fact(t.phone_calls, t.phone_calls === 1 ? "phone call" : "phone calls");
   if (t.total_minutes) fact(mins(t.total_minutes), "at visits" + (t.minutes_unknown ? " (some visit lengths not stated)" : ""));
-  if (t.home_activities) fact(t.home_activities, "home activities" + (t.home_minutes ? ` (about ${mins(t.home_minutes)})` : ""));
+  if (t.home_activities) fact(t.home_activities, (t.home_activities === 1 ? "home activity" : "home activities") + (t.home_minutes ? ` (about ${mins(t.home_minutes)})` : ""));
   if (t.payment_usd) fact("Up to " + money(t.payment_usd), t.home_payment_usd && t.visit_payment_usd ? `in payments (${money(t.visit_payment_usd)} visits + ${money(t.home_payment_usd)} at home)` : "in payments");
-  if (t.span_days) fact("About " + Math.round(t.span_days / 7), "weeks from first to last visit");
+  if (t.span_days) { const wk = Math.max(1, Math.round(t.span_days / 7)); fact("About " + wk, (wk === 1 ? "week" : "weeks") + " from first to last visit"); }
   if (t.longest_minutes) fact(mins(t.longest_minutes), `longest visit: ${t.longest_name}`);
   if (t.busiest_week) { const b = t.busiest_week; fact(`${b.visits} visits`, `in your busiest week (week of ${fmt(b.start, { month: "short", day: "numeric" })}` + (b.minutes ? `, about ${mins(b.minutes)}` : "") + ")"); }
   const prep = schedule.visits.filter(v => v.prepare && v.prepare.length).length;
