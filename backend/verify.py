@@ -104,6 +104,16 @@ def ungrounded(claim_text: str, source_text: str) -> list[str]:
             missing.append(n)
     return missing
 
+def reading_items(clean: dict) -> list[dict]:
+    """Every AI-written plain-language item, so we can score them."""
+    items = []
+    for v in clean["visits"] + clean["home_activities"]:
+        items += [{"text": t} for t in v["what_happens"] + v["prepare"]]
+    for field in ("daily_tasks", "payments", "costs", "rules", "rights", "questions"):
+        items += clean[field]
+    items.append({"text": clean["study"]["purpose"]})
+    return [i for i in items if i["text"].strip()]
+
 
 # ---------- main entry point ----------
 
@@ -287,5 +297,20 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
         checks.append({"ok": False, "text": f"Removed {dropped_terms} glossary term(s) that don't appear in your form."})
     elif gloss:
         checks.append({"ok": True, "text": f"All {len(gloss)} glossary terms appear in your form."})
+
+        # ---------- reading level of the AI's wording ----------
+    items = reading_items(clean)
+    overall = grade_level("\n".join(i["text"] for i in items))
+    clean["reading_grade"] = overall
+    for i in items:
+        g = grade_level(i["text"])
+        i["hard_to_read"] = g is not None and g >= HARD_ITEM_GRADE
+    if overall is not None:
+        if overall <= MAX_GRADE:
+            checks.append({"ok": True, "text": f"The plain-language wording reads at about a grade {overall:g} level."})
+        else:
+            hard = sum(1 for i in items if i.get("hard_to_read"))
+            checks.append({"ok": False, "text": f"The plain-language wording reads at about a grade {overall:g} level, above the grade {MAX_GRADE:g} goal"
+                                                + (f" ({hard} items are especially hard)." if hard else ".")})
 
     return clean, checks
