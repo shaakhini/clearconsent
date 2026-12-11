@@ -27,14 +27,6 @@ _DAY_RANGE = re.compile(r"\bday\s*(-?\d+)\s*(?:to|through|-|–)\s*(?:day\s*)?(-
 _DAY = re.compile(r"\bday\s*(-?\d+)\b", re.I)
 _WEEK = re.compile(r"\bweek\s*(\d+)\b", re.I)
 _MONTH = re.compile(r"\bmonth\s*(\d+)\b", re.I)
-_NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
-              "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "a": 1, "an": 1}
-_RELATIVE = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|an?)[\s-]*"
-                       r"(day|week|month|year)s?\b(?:\s+(?:after|later|from|following|post))", re.I)
-_UNIT_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
-_REPEAT_WORDS = [(re.compile(r"\b(daily|every day|each day)\b", re.I), 1),
-                 (re.compile(r"\b(weekly|every week|each week|once a week)\b", re.I), 7),
-                 (re.compile(r"\b(monthly|every month|each month|once a month)\b", re.I), 30)]
 
 
 def parse_timing(timing: str | None) -> tuple[int, int | None] | None:
@@ -58,29 +50,6 @@ def parse_timing(timing: str | None) -> tuple[int, int | None] | None:
     m = _MONTH.search(timing)
     if m:
         return (30 * int(m.group(1)) + 1, None)
-    return None
-
-
-def parse_relative(timing: str | None) -> int | None:
-    """Read "1 month after Visit 1" or "six months after your first dose" as an approximate study day.
-
-    Only used when the AI gave no day at all, and always marked as an estimate.
-    """
-    if not timing:
-        return None
-    m = _RELATIVE.search(timing)
-    if not m:
-        return None
-    n = m.group(1).lower()
-    n = int(n) if n.isdigit() else _NUM_WORDS[n]
-    return 1 + n * _UNIT_DAYS[m.group(2).lower()]
-
-
-def repeat_from_words(text: str) -> int | None:
-    """'weekly' -> 7, 'daily' -> 1, 'monthly' -> 30."""
-    for pattern, days in _REPEAT_WORDS:
-        if pattern.search(text or ""):
-            return days
     return None
 
 
