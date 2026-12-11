@@ -20,6 +20,11 @@ import re
 from extraction import Section
 from schedule import occurrences, parse_timing
 
+from readability import grade_level
+
+MAX_GRADE = 8.0       # overall limit
+HARD_ITEM_GRADE = 11  # single items above this get flagged individually
+
 LIST_FIELDS = ["daily_tasks", "payments", "costs", "rules", "rights", "contacts", "questions"]
 _SECTION_ID = re.compile(r"\bS\d+\b")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
