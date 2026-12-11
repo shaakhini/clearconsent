@@ -14,6 +14,8 @@ import planner  # noqa: E402
 from extraction import Section, is_heading, load_document  # noqa: E402
 from schedule import build_schedule, day_to_date, expand, parse_timing, to_ics  # noqa: E402
 from verify import numbers_in, ungrounded, verify_plan  # noqa: E402
+from readability import grade_level
+
 
 SAMPLES = Path(__file__).resolve().parents[2] / "sample_forms"
 TEXT = (SAMPLES / "sample_trial_consent.txt").read_text()
@@ -313,3 +315,15 @@ def test_visitor_limit(client, monkeypatch):
     monkeypatch.setattr(app_module, "PLANS_PER_VISITOR_PER_HOUR", 2)
     codes = [client.post("/api/plan", data={"text": TEXT + f"\nVersion {i}."}).status_code for i in range(3)]
     assert codes == [200, 200, 429] and len(calls) == 2
+    
+# ---------- readability ----------
+
+def test_grade_level_orders_text_sensibly():
+    easy = "You take one pill each morning. Write down your blood pressure."
+    hard = "Participants must self-administer the investigational pharmaceutical formulation every morning throughout the treatment period."
+    assert grade_level(easy) < 6 < 12 < grade_level(hard)
+
+def test_demo_plan_reads_at_or_below_grade_8():
+    sections = load_document(text=TEXT)
+    plan, checks = verify_plan(planner.demo_plan(sections), sections)
+    assert plan["reading_grade"] <= 8
