@@ -226,6 +226,23 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
             items.append(item)
         clean[field] = items
 
+    # glossary: keep only terms that really appear in the form
+    lower_all = "\n".join(s.title + " " + s.text for s in sections).lower()
+    gloss, seen, dropped_terms = [], set(), 0
+    for raw in as_list(plan.get("glossary")):
+        if not isinstance(raw, dict):
+            continue
+        term = str(raw.get("term") or "").strip()
+        meaning = str(raw.get("meaning") or "").strip()
+        if not term or not meaning or term.lower() in seen:
+            continue
+        seen.add(term.lower())
+        if not any(alt.strip().lower() in lower_all for alt in term.split("/") if alt.strip()):
+            dropped_terms += 1
+            continue
+        gloss.append({"term": term, "meaning": meaning, "cites": clean_cites(raw.get("cites"))})
+    clean["glossary"] = gloss[:12]
+
     clean["stated_total_usd"] = as_num(plan.get("stated_total_usd"))
 
     # ---------- what we checked, in plain words ----------
@@ -261,5 +278,9 @@ def verify_plan(plan: dict, sections: list[Section]) -> tuple[dict, list[dict]]:
         checks.append({"ok": False, "text": f"Removed {stats['cites_dropped']} source link(s) that didn't match a section of your form."})
     elif stats["cites_total"]:
         checks.append({"ok": True, "text": f"All {stats['cites_total']} source links point to real sections of your form."})
+    if dropped_terms:
+        checks.append({"ok": False, "text": f"Removed {dropped_terms} glossary term(s) that don't appear in your form."})
+    elif gloss:
+        checks.append({"ok": True, "text": f"All {len(gloss)} glossary terms appear in your form."})
 
     return clean, checks

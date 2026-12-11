@@ -164,6 +164,18 @@ def build_schedule(visits: list[dict], start: date, activities: list[dict] | Non
     last = max(((x["latest"] or x["date"]) for x in dated), default=None)
     span_days = (date.fromisoformat(last) - date.fromisoformat(first)).days + 1 if first else None
 
+    # Longest visit, and the busiest 7-day stretch (most visit time; ties: most visits)
+    longest = max((v for v in all_visits if v.get("duration_minutes")),
+                  key=lambda v: v["duration_minutes"], default=None)
+    busiest = None
+    for v0 in v_dated:
+        group = [v for v in v_dated if v0["day"] <= v["day"] < v0["day"] + 7]
+        if len(group) < 2:
+            continue
+        group_minutes = sum(v.get("duration_minutes") or 0 for v in group)
+        if busiest is None or (group_minutes, len(group)) > busiest[0]:
+            busiest = ((group_minutes, len(group)), v0, len(group), group_minutes)
+
     return {
         "visits": all_visits,
         "activities": all_acts,
@@ -182,6 +194,10 @@ def build_schedule(visits: list[dict], start: date, activities: list[dict] | Non
             "span_days": span_days,
             "first_date": first,
             "last_date": last,
+            "longest_minutes": longest["duration_minutes"] if longest else None,
+            "longest_name": longest["name"] if longest else None,
+            "busiest_week": ({"start": busiest[1]["date"], "visits": busiest[2], "minutes": busiest[3] or None}
+                             if busiest else None),
         },
     }
 

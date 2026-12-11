@@ -129,6 +129,9 @@
   .plan h2 { font-size: 1.3rem; margin: 0 0 .7rem; letter-spacing: -0.01em; }
   .plan ul.items { list-style: none; padding: 0; margin: 0; }
   .plan ul.items li { padding: .4rem 0; }
+  .plan dl.gloss { margin: 0; }
+  .plan dl.gloss dt { font-weight: 700; margin-top: .7rem; }
+  .plan dl.gloss dd { margin: .15rem 0 0; }
 
   .visit { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 1rem; padding: .9rem 0; border-top: 1px dashed var(--rule); scroll-margin-top: 1rem; }
   .visit:first-of-type { border-top: 0; }
@@ -366,6 +369,10 @@ function renderSchedule(schedule) {
   if (t.home_activities) fact(t.home_activities, "home activities" + (t.home_minutes ? ` (about ${mins(t.home_minutes)})` : ""));
   if (t.payment_usd) fact("Up to " + money(t.payment_usd), t.home_payment_usd && t.visit_payment_usd ? `in payments (${money(t.visit_payment_usd)} visits + ${money(t.home_payment_usd)} at home)` : "in payments");
   if (t.span_days) fact("About " + Math.round(t.span_days / 7), "weeks from first to last visit");
+  if (t.longest_minutes) fact(mins(t.longest_minutes), `longest visit: ${t.longest_name}`);
+  if (t.busiest_week) { const b = t.busiest_week; fact(`${b.visits} visits`, `in your busiest week (week of ${fmt(b.start, { month: "short", day: "numeric" })}` + (b.minutes ? `, about ${mins(b.minutes)}` : "") + ")"); }
+  const prep = schedule.visits.filter(v => v.prepare && v.prepare.length).length;
+  if (prep) fact(prep, (prep === 1 ? "visit needs" : "visits need") + " you to get ready first (see each visit below)");
 
   renderTimeline(schedule);
   renderWeeks(schedule);
@@ -540,6 +547,16 @@ function renderPlan(schedule, p) {
   list("Your rights", p.rights);
   list("Who to call", p.contacts);
   list("Questions to ask the study team", p.questions, "Things your form doesn't make clear:");
+  if (p.glossary && p.glossary.length) {
+    const s = el("section"); s.append(el("h2", null, "Words to know"));
+    s.append(el("p", "note", "Plain-language meanings. These are general explanations, not quotes from your form. The source buttons show where each word appears."));
+    const dl = el("dl", "gloss");
+    p.glossary.forEach(gl => {
+      const dd = el("dd"); dd.append(el("span", null, gl.meaning + " "), ...chips(gl.cites));
+      dl.append(el("dt", null, gl.term), dd);
+    });
+    s.append(dl); box.append(s);
+  }
 }
 
 function renderSheet(sections) {

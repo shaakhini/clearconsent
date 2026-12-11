@@ -41,6 +41,7 @@ Your job is to EXTRACT information from the form into the submit_trial_plan tool
 - contacts: who to call, the phone number exactly as written, and when.
 - stated_total_usd: the most the person can be paid in total (visits plus home activities), if the form states it.
 - questions: 3 to 6 questions the person could ask the study team about things the form leaves unclear (for example missing visit times, who pays for travel, what happens after the study). These may cite the section that prompted them.
+- glossary: 4 to 10 medical or research terms that are actually written in the form (for example "placebo" or "ECG"). Give each a one-sentence meaning at a 6th-grade level and cite the section where the term appears. This is the one field where you may use general knowledge for the meaning, but the term itself must appear in the form.
 - Do not give medical advice or say whether the person should join."""
 
 _ITEM = {
@@ -115,6 +116,11 @@ PLAN_TOOL = {
             "rights": {"type": "array", "items": _ITEM},
             "contacts": {"type": "array", "items": _CONTACT},
             "questions": {"type": "array", "items": _ITEM},
+            "glossary": {"type": "array", "items": {
+                "type": "object",
+                "properties": {"term": {"type": "string"}, "meaning": {"type": "string"},
+                               "cites": {"type": "array", "items": {"type": "string"}}},
+                "required": ["term", "meaning", "cites"]}},
         },
         "required": ["study", "visits", "home_activities", "daily_tasks", "payments", "costs", "rules", "rights", "contacts", "questions"],
     },
@@ -212,7 +218,7 @@ def demo_plan(sections: list[Section]) -> dict:
     if "exz-101" not in text:
         first = [sections[0].id] if sections else []
         return {"study": {"title": "Demo mode: no API key found", "purpose": "Without an API key, the planner can only show the built-in sample form. Add ANTHROPIC_API_KEY or MODEL_API_KEY (in Colab: key icon, then turn on Notebook access for this notebook), restart, and try again.", "length": "", "cites": first},
-                "visits": [], "home_activities": [], "daily_tasks": [], "payments": [], "costs": [], "rules": [], "rights": [], "contacts": [], "questions": []}
+                "visits": [], "home_activities": [], "daily_tasks": [], "payments": [], "costs": [], "rules": [], "rights": [], "contacts": [], "questions": [], "glossary": []}
 
     why, howlong, what = _sid(sections, "why"), _sid(sections, "how long"), _sid(sections, "what will happen")
     # Visits: each labelled visit paragraph is its own section; fall back to a single "schedule" section.
@@ -299,5 +305,15 @@ def demo_plan(sections: list[Section]) -> dict:
             {"text": "What happens with my blood pressure care after the study is over?", "cites": []},
             {"text": "Is there help with travel costs other than parking?", "cites": paid},
             {"text": "If I feel dizzy or faint at home, what should I do and who do I call after hours?", "cites": contact},
+        ],
+        "glossary": [
+            {"term": "hypertension", "meaning": "Another name for high blood pressure.", "cites": why},
+            {"term": "investigational", "meaning": "Still being tested. It has not been approved for sale yet.", "cites": why},
+            {"term": "randomly assigned", "meaning": "A computer picks your group by chance, like flipping a coin. You and the team don't choose.", "cites": what},
+            {"term": "placebo", "meaning": "A pill that looks like the real one but has no medicine in it.", "cites": what},
+            {"term": "ECG", "meaning": "A test that records your heart's rhythm using small stickers on your chest.", "cites": screen},
+            {"term": "fast / fasting", "meaning": "Not eating or drinking anything except water for a set time before a test.", "cites": screen},
+            {"term": "NSAIDs", "meaning": "A group of common pain medicines, like ibuprofen (Advil) and naproxen (Aleve).", "cites": resp},
+            {"term": "IRB", "meaning": "A group of people who review studies to protect the people who take part.", "cites": contact},
         ],
     }

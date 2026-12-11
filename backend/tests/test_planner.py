@@ -133,6 +133,32 @@ def test_demo_plan_passes_every_check_except_the_planted_one():
     assert len(failed) == 1 and "Recalculated the study day for 1 of 7" in failed[0]
 
 
+
+def test_longest_visit_and_busiest_week():
+    visits = [{"name": "A", "kind": "clinic", "day": 1, "duration_minutes": 240},
+              {"name": "B", "kind": "clinic", "day": 4, "duration_minutes": 60},
+              {"name": "C", "kind": "clinic", "day": 29, "duration_minutes": 120}]
+    t = build_schedule(visits, date(2027, 1, 11))["totals"]
+    assert t["longest_name"] == "A" and t["longest_minutes"] == 240
+    assert t["busiest_week"] == {"start": "2027-01-11", "visits": 2, "minutes": 300}
+
+
+def test_glossary_keeps_only_terms_in_the_form():
+    raw = {"study": {}, "visits": [], "glossary": [
+        {"term": "placebo", "meaning": "A pill with no medicine.", "cites": ["S3"]},
+        {"term": "Placebo", "meaning": "duplicate", "cites": []},
+        {"term": "angioplasty", "meaning": "Not in the form.", "cites": ["S1"]}]}
+    plan, checks = verify_plan(raw, _sections())
+    assert [g["term"] for g in plan["glossary"]] == ["placebo"]
+    assert any("Removed 1 glossary" in c["text"] for c in checks)
+
+
+def test_demo_glossary_terms_are_all_in_the_form():
+    sections = _sections()
+    plan, _ = verify_plan(planner.demo_plan(sections), sections)
+    assert len(plan["glossary"]) == 8
+
+
 # ---------- the AI call, with a fake client ----------
 
 class _B:
