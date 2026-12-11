@@ -53,6 +53,7 @@ clearconsent-trial-planner/
 │   ├── planner.py      # prompt, tool schema, AI call, demo plan
 │   ├── verify.py       # checks the AI's answer against the form
 │   ├── schedule.py     # study days -> dates, totals, .ics calendar
+│   ├── readability.py  # checks if language is readable at an 8th grade level
 │   └── tests/test_planner.py
 ├── frontend/
 │   ├── landing.html    # home page (/)
