@@ -18,7 +18,7 @@ import pdfplumber
 
 # Keep prompts small and cheap. Forms longer than this get truncated (and the
 # response says so) rather than sending a huge request.
-MAX_WORDS = 9000
+MAX_WORDS = 16000
 # When a form has no headings, chunk paragraphs into roughly this many words.
 CHUNK_WORDS = 160
 
