@@ -178,7 +178,7 @@ def extract_plan(sections: list[Section]) -> tuple[dict, dict]:
 
     request = dict(
         model=model,
-        max_tokens=6000,
+        max_tokens=12000,
         system=SYSTEM_PROMPT,
         tools=[PLAN_TOOL],
         tool_choice={"type": "tool", "name": PLAN_TOOL["name"]},
