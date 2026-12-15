@@ -4,7 +4,9 @@
 
 - **Live website:** https://clearconsent.onrender.com/
 - **Try the example:** https://clearconsent.onrender.com/plan?sample=1
-- **Team:** Shaakhini Satchi, Joy Wang
+- **Team:** Shaakhini Satchi, Joy Wang, Trevor Davis,
+Tun Onraksa, Travis Jackson, Joshua Placido, Pavan Nandhakumar
+Wang
 - USC AI Minor Capstone, TAC 459 · Built on the original ClearConsent MVP
 
 ### Open it on your phone
@@ -32,19 +34,6 @@ Clinical trial consent forms are long, and the practical details are buried: how
 
 Every detail links back to the section of the form it came from. ClearConsent does not give medical advice or tell anyone whether to join a study.
 
-## Screenshots
-
-<!-- Add your 5 desktop and 5 mobile screenshots to docs/screenshots/ and update the file names below. -->
-
-| Desktop | Mobile |
-|---|---|
-| ![Home page](docs/screenshots/desktop-1-home.png) | ![Home page](docs/screenshots/mobile-1-home.png) |
-| ![Visit timeline](docs/screenshots/desktop-2-timeline.png) | ![Visit timeline](docs/screenshots/mobile-2-timeline.png) |
-| ![Payments](docs/screenshots/desktop-3-payments.png) | ![Payments](docs/screenshots/mobile-3-payments.png) |
-| ![Rules and rights](docs/screenshots/desktop-4-rules.png) | ![Rules and rights](docs/screenshots/mobile-4-rules.png) |
-| ![What we double-checked](docs/screenshots/desktop-5-checks.png) | ![What we double-checked](docs/screenshots/mobile-5-checks.png) |
-
----
 
 ## AI integration
 
@@ -252,26 +241,4 @@ The live site runs on [Render](https://render.com) and redeploys automatically o
 2. **Small-group prototypes:** three directions explored by the class groups. <!-- Name each prototype and say what you kept from it. -->
 3. **Final product (ClearConsent Trial Planner):** narrowed to the practical "what will this cost me in time, money and effort" question; added structured extraction, code verification, real dates, payments and a calendar export.
 
-## Product roadmap
 
-<!-- DRAFT: edit to match your two-page roadmap PDF. -->
-
-**Now (shipped)**
-- Consent form → checked visit plan, payments, rules, rights and calendar file
-- Desktop and mobile website, demo mode, usage limits
-
-**Next (0–3 months)**
-- OCR so scanned PDFs work
-- Check that each number is attached to the right item, not just present in the section
-- Spanish and other languages; read-aloud for accessibility
-- Show a reading-level score for every plain-language summary
-
-**Later (3–12 months)**
-- Compare two studies side by side
-- Pilot with a university research office or patient advocacy group, measuring visit recall and user understanding
-- Share a plan with a family member or caregiver
-- Partner integrations: trial registries (ClinicalTrials.gov) and research-site scheduling
-
-**Success measures**
-- Visit recall and number grounding above 95% on labelled forms
-- Users answering comprehension questions correctly after using ClearConsent vs. the form alone
